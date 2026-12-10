@@ -660,7 +660,7 @@ let query='',speaking=null,nightBefore=false,diaryNew=[],toastTimer;
 const replies=['Te quiero','Estoy bien','Gracias','Llámame cuando puedas','👍','❤️'];
 const slots=['Mañana · 9:00 a 11:00 a. m.','Tarde · 2:00 a 4:00 p. m.','Noche · 6:00 a 7:00 p. m.'];
 // Estado inicial de la demo: «Reiniciar demo» vuelve aquí.
-const INITIAL=Object.freeze({visits:[],msgs:[{who:'Laura',text:'Hola, mamá. Estaré pendiente de tus mensajes.',seen:true,at:'9:02 a. m.'}],entries:[{when:'Hoy, 9:15 a. m.',text:'Esta mañana Ana eligió escuchar música mientras descansaba. Me pidió que les contara que recordó la canción que cantan juntos en casa.',fresh:true}],alerts:[],paused:false,offline:false,night:false,ring:false,call:'Chat',seq:0});
+const INITIAL=Object.freeze({visits:[],msgs:[{who:'Laura',text:'Hola, mamá. Estaré pendiente de tus mensajes.',seen:true,at:'9:02 a. m.'}],entries:[{when:'Hoy, 9:15 a. m.',text:'Esta mañana Ana eligió escuchar música mientras descansaba. Me pidió que les contara que recordó la canción que cantan juntos en casa.',fresh:true},{when:'Ayer, 6:40 p. m.',text:'Ana pasó una tarde tranquila. Le leímos las tarjetas que ustedes dejaron el domingo y sonrió con la de su nieta.'},{when:'Ayer, 8:05 a. m.',text:'Hoy cambiamos la cama de posición para que Ana pueda ver la ventana. Dijo que le gusta ver el cielo de la mañana.'}],alerts:[],paused:false,offline:false,night:false,ring:false,call:'Chat',seq:0});
 const fresh=()=>JSON.parse(JSON.stringify(INITIAL));
 const visits=fresh().visits,msgs=fresh().msgs,entries=fresh().entries;
 let role='Familiar',page='Inicio',sub='',stage='',day=1,slot=1,typ='Visita presencial',selected=null,fail=false,historyTab=false,paused=false,offline=false,night=false,ring=false,call='Chat',alerts=[],openBell=false,seq=0;
