@@ -607,6 +607,27 @@ b,strong{font-weight:600}
 .guide-head .meta{color:var(--muted-foreground)}
 .card .excerpt,.card .bodycopy,.guide-intro{line-height:1.5;color:color-mix(in srgb,var(--foreground) 86%,var(--card))}
 .author b{font-size:15px;font-weight:500}
+
+/* Diario: línea de tiempo (riel) */
+.tl{margin-top:24px}.tl-day+.tl-day{margin-top:28px}
+.tl-date{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 12px}
+.tl-list{list-style:none;margin:0;padding:0}
+.tl-item{position:relative}
+.tl-time{font-size:14px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tl-time .new{margin-left:6px}
+.tl-by{margin-top:8px;font-size:14px;color:var(--muted-foreground)}
+.tl .bodycopy{line-height:1.55;color:color-mix(in srgb,var(--foreground) 88%,var(--background))}
+.tl-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--background);border:2px solid color-mix(in srgb,var(--primary) 55%,var(--border))}
+.is-new .tl-dot{background:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+.tl-end{display:flex;align-items:center;gap:8px;margin-top:24px;font-size:14px;color:var(--muted-foreground)}.tl-end .icon{width:18px;height:18px}
+.tl .tl-list{border-left:2px solid var(--border);margin-left:5px}
+.tl .tl-item{padding:0 0 28px 24px}.tl .tl-item:last-child{padding-bottom:4px}
+.tl .tl-dot{left:-6.5px;top:5px}
+.tl .tl-time{display:block;margin-bottom:6px}
+.tl-more{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:0;min-height:44px;font-weight:500;text-decoration:none}.tl-more .icon{width:18px;height:18px}.tl-more:hover{text-decoration:underline;text-underline-offset:4px}
+.tl-more+.tl-by{margin-top:0}
+.entry-full{margin-top:16px}.entry-full .bodycopy{margin-top:16px;font-size:18px;line-height:1.6;max-width:60ch}
+.entry-nav{display:flex;justify-content:space-between;margin-top:16px}.entry-nav .link{display:inline-flex;align-items:center;gap:4px;min-height:44px}.entry-nav .icon{width:18px;height:18px}
 </style></head><body><div id="app"></div><div id="live" class="sr" role="status"></div><div id="toast" aria-hidden="true"></div><dialog id="modal" aria-labelledby="dlgtitle"></dialog><script>'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -654,7 +675,7 @@ const dstr=(i,opts)=>new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',...opts}).f
 const date=i=>dstr(i,{weekday:'long',day:'numeric',month:'long'}), slotLabel=v=>v.type==='Videollamada'?'10:00 a 10:15 a. m.':slots[v.slot];
 function note(msg,show=true){$('#live').textContent=msg;if(!show)return;let t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2400)}
 function go(r,p,s){location.hash=encodeURIComponent(r)+'/'+encodeURIComponent(p)+(s?'/'+encodeURIComponent(s):'')}
-function route(){let [r,p,s]=location.hash.slice(1).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});role=Object.hasOwn(routes,r)?r:'Familiar';page=routes[role].includes(p)?p:routes[role][0];sub=page==='Aprender'&&learnSubs().includes(s)?s:'';if(page!=='Aprender')query='';stopSpeak();stage='';openBell=false;historyTab=false;if(role==='Tableta'&&ring)call='Entrante';if(role==='Familiar'&&page==='Diario'){diaryNew=entries.filter(x=>x.fresh);entries.forEach(x=>x.fresh=false)}render(true)}
+function route(){let [r,p,s]=location.hash.slice(1).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});role=Object.hasOwn(routes,r)?r:'Familiar';page=routes[role].includes(p)?p:routes[role][0];sub=page==='Aprender'&&learnSubs().includes(s)?s:page==='Diario'&&/^\d+$/.test(s||'')&&+s<entries.length?s:'';if(page!=='Aprender')query='';stopSpeak();stage='';openBell=false;historyTab=false;if(role==='Tableta'&&ring)call='Entrante';if(role==='Familiar'&&page==='Diario'){diaryNew=entries.filter(x=>x.fresh);entries.forEach(x=>x.fresh=false)}render(true)}
 function navNew(k){if(role!=='Familiar'||k===page)return '';let unread=alerts.filter(x=>!x.read).length;if(k==='Perfil')return unread?`${unread} ${unread===1?'notificación sin leer':'notificaciones sin leer'}`:'';if(guide.seen[k])return '';let last=msgs.filter(m=>!m.queued).at(-1);return k==='Diario'&&entries.some(e=>e.fresh)?'entrada nueva':k==='Chat'&&last?.who==='Ana'?'mensaje nuevo':''}
 // El destino activo sube sobre la barra. Solo se anima al cambiar de sección: el que llega sube y el que se va baja.
 let navPage='',navPrev='';
@@ -700,7 +721,19 @@ const active=v=>['Aprobada','Pendiente de aprobación'].includes(v.status);
 function booking(){let video=typ==='Videollamada';return heading('Agendar un encuentro','Ana Rodríguez · Horarios de la unidad en Bogotá')+`<form id="bookform" class="card"><fieldset><legend>Tipo de encuentro</legend><div class="group">${['Visita presencial','Videollamada'].map(t=>choice('type',t,t,typ===t)).join('')}</div></fieldset><fieldset><legend>Elija el día</legend><div class="days">${Array.from({length:14},(_,i)=>choice('day',i,i===0?'Hoy':i===1?'Mañana':dstr(i,{weekday:'short',day:'numeric'}),day===i)).join('')}</div></fieldset><fieldset><legend>${video?'Elija la hora':'Elija la franja'}</legend>${(video?['10:00 a 10:15 a. m.']:slots).map((s,i)=>{let mine=visits.some(v=>active(v)&&v.day===day&&v.type===typ&&v.slot===i),full=!video&&i===0;return choice('slot',i,s+'<small>'+(mine?'Ya tiene esta reserva':full?'Llena':'Disponible')+'</small>',slot===i&&!mine&&!full,mine||full)}).join('')}</fieldset><p class="meta">${date(day)} · La solicitud queda pendiente hasta que enfermería la revise.</p><div id="err" role="alert"></div><div class="actions"><button class="primary">Enviar solicitud</button>${button('Volver','back')}</div><details><summary>Prueba de recuperación</summary><label><input id="simulate" type="checkbox" ${fail?'checked':''}> Simular un fallo en el próximo envío</label></details></form>`}
 function vcard(v,nurse){return `<article class="card"><div class="row"><h2>${v.type}</h2><span class="chip ${v.status==='Pendiente de aprobación'?'pending':v.status==='Aprobada'?'ok':v.status==='No aprobada'?'no':'off'}">${v.status}</span></div><div class="details"><p><b>${date(v.day)}</b> · ${slotLabel(v)}</p><p class="meta">${nurse?'Ana Rodríguez · Cama 4 · Laura Rodríguez (hija)':'Ana Rodríguez · Hora de Bogotá'}</p>${v.reason?`<p>Motivo: ${esc(v.reason)}</p>`:''}</div>${nurse&&v.status==='Pendiente de aprobación'?`<div class="actions">${button('Aprobar','approve:'+v.id,'primary')}${button('No aprobar','reject:'+v.id)}</div>`:!nurse&&active(v)?button('Cancelar reserva','cancel:'+v.id,'link'):''}</article>`}
 function agenda(nurse){if(stage==='book')return booking();let list=nurse?visits.filter(v=>v.status==='Pendiente de aprobación'||v.day===0):visits.filter(v=>historyTab?!active(v):active(v));return heading(nurse?'Agenda de la unidad':'Agenda',nurse?'Solicitudes pendientes y encuentros de hoy · UCI, Hospital del Río':'Visitas y videollamadas con Ana · Hora de Bogotá')+(nurse?'':`<div class="actions">${button('Agendar encuentro','book','primary')}${button(historyTab?'Ver próximas':'Ver historial','history')}</div>`)+`<section><h2 style="margin-top:24px">${nurse?'Solicitudes y agenda de hoy':historyTab?'Historial':'Próximas'}</h2>${list.length?list.map(v=>vcard(v,nurse)).join(''):!nurse&&!historyTab?`<div class="card empty">${ico('dashed')}<p><strong>Aún no hay visitas agendadas</strong></p><p class="meta">Aquí verá sus visitas y videollamadas con Ana. Con «Agendar encuentro» elige el horario, y enfermería le avisa cuando revise la solicitud.</p></div>`:`<p class="card">${nurse?'No hay solicitudes pendientes ni encuentros para hoy.':historyTab?'Aún no hay encuentros en el historial.':'Todavía no tiene encuentros agendados.'}</p>`}</section>`}
-function diary(nurse){return heading('Diario de Ana',nurse?'Ana Rodríguez · Cama 4':'Actualizaciones del equipo de enfermería')+(nurse?`<form class="card" id="entryform"><label for="entry">Nueva entrada para la familia</label><textarea id="entry" rows="3" maxlength="2000" required></textarea><div class="actions"><button class="primary">Publicar entrada</button></div></form>`:'')+entries.map(e=>`<article class="card entry"><div class="row">${author}<small>${!nurse&&diaryNew.includes(e)?'<span class="new">Nuevo</span> · ':''}${e.when}</small></div><p class="bodycopy">${esc(e.text)}</p></article>`).join('')}
+// Diario como línea de tiempo: un riel a la izquierda, agrupado por día. La vista previa se corta en
+// PREVIEW_WORDS palabras y «Ver más» abre la entrada completa en #Rol/Diario/<n> (n cuenta desde la más antigua).
+const PREVIEW_WORDS=18,entryId=e=>entries.length-1-entries.indexOf(e);
+function timeline(nurse){let days=[];
+entries.forEach(e=>{let [d,...t]=e.when.split(', ');t=t.join(', ')||d;let g=days.at(-1);if(!g||g.d!==d)days.push(g={d,items:[]});g.items.push({e,t,isNew:!nurse&&diaryNew.includes(e)})});
+return `<div class="tl">`+days.map(g=>`<section class="tl-day" aria-label="${g.d}"><h2 class="tl-date">${g.d}</h2><ol class="tl-list">`+g.items.map(({e,t,isNew})=>{let w=e.text.trim().split(/\s+/),cut=w.length>PREVIEW_WORDS;
+return `<li class="tl-item ${isNew?'is-new':''}"><span class="tl-dot" aria-hidden="true"></span><time class="tl-time">${t}${isNew?' <span class="new">Nuevo</span>':''}</time><p class="bodycopy">${esc(cut?w.slice(0,PREVIEW_WORDS).join(' ').replace(/[.,;:]$/,'')+'…':e.text)}</p>`
++(cut?`<a class="link tl-more" href="#${role}/Diario/${entryId(e)}">Ver más<span class="vh"> de la entrada de ${g.d.toLowerCase()}, ${t}</span>${ico('next')}</a>`:'')+`<p class="tl-by">Marta Gómez · Enfermera jefe</p></li>`}).join('')+`</ol></section>`).join('')+`<p class="tl-end">${ico('dashed')}Aquí empieza el Diario de Ana.</p></div>`}
+function entryPage(){let i=+sub,e=entries[entries.length-1-i];
+return `<a class="link back" href="#${role}/Diario">${ico('back')}Diario</a>`+heading('Entrada del Diario',e.when)
++`<article class="card entry-full">${author}<p class="bodycopy">${esc(e.text)}</p></article>`
++`<nav class="entry-nav" aria-label="Otras entradas">${i>0?`<a class="link" href="#${role}/Diario/${i-1}">${ico('back')}Anterior</a>`:'<span></span>'}${i<entries.length-1?`<a class="link" href="#${role}/Diario/${i+1}">Siguiente${ico('next')}</a>`:''}</nav>`}
+function diary(nurse){if(sub)return entryPage();return heading('Diario de Ana',nurse?'Ana Rodríguez · Cama 4':'Actualizaciones del equipo de enfermería')+(nurse?`<form class="card" id="entryform"><label for="entry">Nueva entrada para la familia</label><textarea id="entry" rows="3" maxlength="2000" required></textarea><div class="actions"><button class="primary">Publicar entrada</button></div></form>`:'')+timeline(nurse)}
 function thread(tablet){return `<div class="thread" id="thread" tabindex="0" aria-label="Historial de mensajes">${msgs.filter(m=>tablet||!m.queued).map(m=>`<div class="msg ${(m.who==='Ana')===tablet?'mine':''}"><small>${m.who}</small>${esc(m.text)}<small>${m.queued?'Pendiente de envío':m.who==='Laura'&&m.seen?'Visto en la tableta':'Enviado'}</small></div>`).join('')}</div>`}
 // Chat del familiar: como una app de mensajería. Globos agrupados y el estado solo bajo el último mensaje suyo.
 const hora=()=>new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
