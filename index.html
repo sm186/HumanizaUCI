@@ -644,7 +644,7 @@ function home(){let d=homeParts();
 return homeGreet()+`<section class="home-sec" aria-labelledby="home-news"><h2 id="home-news">Novedades de Ana</h2><div class="card rows">`
 +button(`${ico('Diario')}<span class="rowmain"><span class="rowtitle">Marta Gómez escribió en el Diario</span><span class="excerpt dk-long">${esc(d.e.text)}</span><span class="meta">${esc(d.e.when)}${d.e.fresh?'<span class="new">Nuevo</span>':''}</span></span>${ico('next')}`,'diary','rowlink')
 +button(`${ico('Chat')}<span class="rowmain"><span class="rowtitle">${d.msgTitle}</span><span class="meta oneline">${esc(d.msgText)}</span></span>${ico('next')}`,'chat','rowlink')+`</div></section>`
-+wave()+learnHome()+wave()+guidePanel()
++(guide.hidden?'':wave()+guidePanel())+wave()+learnHome()
 +`<aside class="dk" aria-label="Su próxima visita">`+(d.v?button(`${ico('Agenda')}<span class="rowmain"><span class="dk-k">Su próxima visita · ${esc(slotLabel(d.v).split(' · ')[0])} · ${d.v.status==='Aprobada'?'Aprobada':'Pendiente'}</span><span class="dk-v">${esc(d.when)}</span></span>${ico('next')}`,'agenda','dk-btn')
 :`<div class="dk-row">${ico('Agenda')}<span class="rowmain"><span class="dk-k">Su próxima visita</span><span class="dk-v">Sin agendar</span></span>${button('Agendar','book','primary')}</div>`)+`</aside>`}
 function choice(name,val,label,checked=false,disabled=false){return `<label class="choice ${name==='slot'?'slot':''}"><input type="radio" name="${name}" value="${val}" ${checked?'checked':''} ${disabled?'disabled':''}><span>${label}</span></label>`}
