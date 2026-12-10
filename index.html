@@ -529,6 +529,24 @@ main{padding-top:32px}
 .pf-count{text-transform:none;letter-spacing:0;font-weight:500;color:var(--primary);margin-left:6px;font-size:14px}
 .pf-alert{grid-template-columns:10px minmax(0,1fr) 20px}.pf-dot{width:10px;height:10px;border-radius:50%;margin-top:7px}.pf-dot.on{background:var(--primary)}
 .pf-row{grid-template-columns:20px minmax(0,1fr)}
+
+/* Barra: cinco destinos del mismo ancho (Perfil queda en el centro exacto) y el activo elevado */
+.navBottom{align-items:flex-end;overflow:visible}.navBottom a{flex:1 1 0;min-width:0;padding:6px 2px 4px;-webkit-tap-highlight-color:transparent}
+.navBottom a[aria-current],.navBottom a:hover{background:transparent}
+.navBottom .navicon{width:28px;height:28px;place-items:center;border-radius:50%;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1),background-color .3s,color .3s}
+.navBottom a:hover:not([aria-current]) .navicon{background:var(--muted);box-shadow:0 0 0 6px var(--muted)}
+.navBottom a[aria-current]{color:var(--primary);font-weight:600}
+.navBottom a[aria-current] .navicon{background:var(--primary);color:var(--primary-foreground);transform:translateY(-16px);box-shadow:0 0 0 10px var(--primary),0 0 0 14px var(--card),0 12px 18px 6px color-mix(in srgb,var(--primary) 30%,transparent)}
+.navBottom a.lift .navicon{animation:navlift .55s cubic-bezier(.16,1,.3,1)}
+.navBottom a.drop .navicon{animation:navdrop .35s cubic-bezier(.16,1,.3,1)}
+.navBottom a.lift{animation:navlabel .4s ease-out}
+@keyframes navlift{from{transform:translateY(0);background:transparent;color:var(--muted-foreground);box-shadow:0 0 0 0 var(--primary),0 0 0 0 var(--card),0 0 0 0 transparent}}
+@keyframes navdrop{from{transform:translateY(-16px);background:var(--primary);color:var(--primary-foreground);box-shadow:0 0 0 10px var(--primary),0 0 0 14px var(--card),0 12px 18px 6px transparent}}
+@keyframes navlabel{from{color:var(--muted-foreground)}}
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}.dk{bottom:calc(100px + env(safe-area-inset-bottom))}
+@media(min-width:768px){.dk{bottom:124px}main{padding-bottom:148px}}
+@media(min-width:1024px){.nurse .navBottom a[aria-current] .navicon{transform:none;box-shadow:0 0 0 6px var(--primary)}.nurse .navBottom a{align-items:center}.nurse .navBottom .navicon{width:24px;height:24px}.nurse main{padding-bottom:48px}}
+@media(prefers-reduced-motion:reduce){.navBottom .navicon,.navBottom a{transition:none!important;animation:none!important}}
 </style></head><body><div id="app"></div><div id="live" class="sr" role="status"></div><div id="toast" aria-hidden="true"></div><dialog id="modal" aria-labelledby="dlgtitle"></dialog><script>'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -578,7 +596,9 @@ function note(msg,show=true){$('#live').textContent=msg;if(!show)return;let t=$(
 function go(r,p,s){location.hash=encodeURIComponent(r)+'/'+encodeURIComponent(p)+(s?'/'+encodeURIComponent(s):'')}
 function route(){let [r,p,s]=location.hash.slice(1).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});role=Object.hasOwn(routes,r)?r:'Familiar';page=routes[role].includes(p)?p:routes[role][0];sub=page==='Aprender'&&learnSubs().includes(s)?s:'';if(page!=='Aprender')query='';stopSpeak();stage='';openBell=false;historyTab=false;if(role==='Tableta'&&ring)call='Entrante';if(role==='Familiar'&&page==='Diario'){diaryNew=entries.filter(x=>x.fresh);entries.forEach(x=>x.fresh=false)}render(true)}
 function navNew(k){if(role!=='Familiar'||k===page)return '';let unread=alerts.filter(x=>!x.read).length;if(k==='Perfil')return unread?`${unread} ${unread===1?'notificación sin leer':'notificaciones sin leer'}`:'';if(guide.seen[k])return '';let last=msgs.filter(m=>!m.queued).at(-1);return k==='Diario'&&entries.some(e=>e.fresh)?'entrada nueva':k==='Chat'&&last?.who==='Ana'?'mensaje nuevo':''}
-function nav(cls){return `<nav aria-label="Principal" class="nav ${cls}">${NAV[role].map(k=>{let n=navNew(k);return `<a ${k===page?'aria-current="page"':''} href="#${role}/${k}"><span class="navicon">${ico(k)}${n?'<span class="navdot" aria-hidden="true"></span>':''}</span>${k}${n?`<span class="vh">, ${n}</span>`:''}</a>`}).join('')}</nav>`}
+// El destino activo sube sobre la barra. Solo se anima al cambiar de sección: el que llega sube y el que se va baja.
+let navPage='',navPrev='';
+function nav(cls){if(page!==navPage){navPrev=navPage;navPage=page}else navPrev='';let moved=!!navPrev;return `<nav aria-label="Principal" class="nav ${cls}">${NAV[role].map(k=>{let n=navNew(k),anim=moved&&k===page?'class="lift" ':moved&&k===navPrev?'class="drop" ':'';return `<a ${anim}${k===page?'aria-current="page"':''} href="#${role}/${k}"><span class="navicon">${ico(k)}${n?'<span class="navdot" aria-hidden="true"></span>':''}</span>${k}${n?`<span class="vh">, ${n}</span>`:''}</a>`}).join('')}</nav>`}
 function demo(){return `<div class="bar"><span class="demolabel">Demo · Datos ficticios</span><div class="group"><label for="role">Perfil</label><select id="role">${Object.keys(routes).map(r=>`<option ${role===r?'selected':''}>${r}</option>`).join('')}</select>${role==='Tableta'?button('Escenarios','settings'):''}<button type="button" class="barbtn" data-a="reset" aria-label="Reiniciar demo">Reiniciar<span class="wide"> demo</span></button></div></div>`}
 function heading(title,sub=''){return `<div class="heading"><h1 tabindex="-1">${title}</h1>${sub?`<p class="meta">${sub}</p>`:''}</div>`}
 const author='<div class="author"><span class="avatar">MG</span><div><b>Marta Gómez</b><br><small>Enfermera jefe</small></div></div>';
