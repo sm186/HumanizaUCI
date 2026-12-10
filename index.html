@@ -785,6 +785,4 @@ document.addEventListener('submit',e=>{e.preventDefault();let id=e.target.id;if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openBell){openBell=false;render();$('#bell').focus()}});load();route();
 // En local, «?nosw» desactiva la caché para ver los cambios al instante (por ejemplo, al editar en vivo).
 if('serviceWorker' in navigator&&/[?&]nosw\b/.test(location.search))navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).then(()=>caches.keys()).then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
-else if('serviceWorker' in navigator&&location.protocol!=='file:'){let had=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script><!-- impeccable-live-start -->
-<!-- impeccable-live-end -->
-</body></html>
+else if('serviceWorker' in navigator&&location.protocol!=='file:'){let had=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script></body></html>
