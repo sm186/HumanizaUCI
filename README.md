@@ -36,9 +36,21 @@ Hechos:
 - Las acciones (enviar, aprobar, publicar…) solo se anunciaban al lector de pantalla. Ahora también se ven en un aviso breve en la parte de abajo.
 - En el celular, el día elegido («✓ Mañana») y las etiquetas de estado se partían en dos líneas.
 
-Pendientes (fuera de las horas cotizadas, salvo lo que cubre la revisión en dispositivos):
-- A 360 px, «Ana Rodríguez» y «UCI · Hospital del Río» se parten en dos líneas en el encabezado.
+- A 360 px, el encabezado no cabía: «Ana Rodríguez» se partía en dos líneas y los botones perdían el margen derecho. Ahora el logo es un poco más pequeño en celulares y enfermería muestra solo «Hospital del Río».
+- La tableta en horizontal dejaba el chat pegado a la izquierda. Ahora va centrado.
+- Márgenes seguros del iPhone (`viewport-fit=cover` y `env(safe-area-inset-*)`) y altura `100dvh`, con respaldo en `100vh`.
+
+Pendientes:
 - La barra de la demo oculta la palabra «Perfil» en pantallas angostas, para que quepa todo.
+
+### Dispositivos
+
+Probado en el navegador del computador, simulando el tamaño: 360 px y 375 px de ancho, la tableta a 1024×768 y el proyector a 1366×768. No hay desplazamiento horizontal y los cuatro recorridos se completan.
+
+Falta probar en equipos reales:
+- **Android**, en Chrome e instalada: la instalación, el modo sin conexión y «Escuchar».
+- **iPhone**, en Safari y agregada a la pantalla de inicio: la muesca, la barra inferior, la barra de estado, «Escuchar» y que los datos se guarden en la app instalada.
+- **El equipo de la sustentación**, si se puede.
 
 ## Archivos
 
