@@ -596,6 +596,17 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}.dk{bottom:calc(10
 @media(prefers-reduced-motion:reduce){.cv-row.new{animation:none}.cv-send,.cv-bar{transition:none}}
 @media(min-width:768px){.chat-full main{padding-top:24px!important}.chatv{border:1px solid var(--border);border-radius:20px}}
 
+
+/* Tipografía dentro de las tarjetas: tres papeles fijos.
+   Título 17/1.35 en 500 · texto 16/1.5 en 400 · dato 14/1.45 en 400 y apagado.
+   La seminegrita (600) queda solo para los encabezados de bloque. */
+b,strong{font-weight:600}
+.card .rowtitle,.ap-vtitle,.card.empty strong,.card strong{font-size:17px;line-height:1.35;font-weight:500;letter-spacing:-.005em}
+.guide .rowtitle{font-size:16px}
+.card .meta,.ap-kind,.guide .meta,.card small{font-size:14px;line-height:1.45;font-weight:400}
+.guide-head .meta{color:var(--muted-foreground)}
+.card .excerpt,.card .bodycopy,.guide-intro{line-height:1.5;color:color-mix(in srgb,var(--foreground) 86%,var(--card))}
+.author b{font-size:15px;font-weight:500}
 </style></head><body><div id="app"></div><div id="live" class="sr" role="status"></div><div id="toast" aria-hidden="true"></div><dialog id="modal" aria-labelledby="dlgtitle"></dialog><script>'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
