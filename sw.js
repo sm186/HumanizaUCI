@@ -1,6 +1,6 @@
 // HumanizaUCI · service worker
 // Al publicar un cambio, subir la versión: así los dispositivos borran la caché vieja.
-const CACHE = 'humanizauci-v42';
+const CACHE = 'humanizauci-v43';
 const ASSETS = [
   './',
   './index.html',
