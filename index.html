@@ -806,12 +806,13 @@ a.st-row:hover,button.st-row:hover{background:color-mix(in srgb,var(--muted) 60%
 .rest-wake:focus-visible{outline-offset:-12px}
 
 /* Tableta: chat convencional, con tamaños para leer y tocar desde la cama */
-.tablet header.tconv-head{min-height:88px;gap:16px;justify-content:flex-start;padding-inline:32px!important;border-bottom:1px solid var(--border)}
-.tav.md{width:52px;height:52px;font-size:30px}
-.tconv-who{display:flex;flex-direction:column;line-height:1.15}
-.tconv-who strong{font-size:26px;font-weight:600}
-.tconv-who span{font-size:19px;color:var(--muted-foreground)}
-.tconv-when{margin-left:auto;font-size:20px;color:var(--muted-foreground)}
+.tablet header.tconv-head{position:relative;min-height:0;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:14px 32px!important;text-align:center;background:var(--card);border-bottom:1px solid var(--border)}
+.tconv-head .cv-av{width:56px;height:56px;font-size:19px;color:var(--secondary-foreground)}
+.tconv-who{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tconv-who strong{font:600 24px/1.2 'Instrument Sans','Segoe UI',sans-serif;letter-spacing:-.01em}
+.tablet .tconv-who>span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;color:var(--muted-foreground)}
+.tconv-head .cv-state{width:10px;height:10px}
+.tablet .tconv-when{position:absolute;right:32px;top:50%;transform:translateY(-50%);text-align:right;font-size:19px;line-height:1.35;color:var(--muted-foreground)}
 .tablet main.tconv{width:min(1100px,100%);max-width:none;margin-inline:auto;flex:1;min-height:0;padding:0 32px 20px;display:flex;flex-direction:column;gap:12px}
 .tconv>.tnotice{margin-top:16px}
 .tscroll{position:relative;flex:1;min-height:0;display:flex}
@@ -1114,7 +1115,7 @@ let notice=offline?`<p class="tnotice" role="status">${ico('info')}<span>Sin con
 let pausedNote=`<p class="tnotice paused" role="status">${ico('info')}<span>Los mensajes están en pausa por un momento. Enfermería los activará de nuevo.</span></p>`;
 let quick=`<div class="tchips" role="group" aria-label="Respuestas rápidas">${replies.map((t,i)=>{let on=replyLock===i,emo=!!REPLY_NAMES[t];return `<button type="button" class="tchip ${emo?'emo':''} ${on?'sent':''}" data-a="reply:${i}" ${replyLock!==null?'aria-disabled="true"':''} aria-label="${on?'Enviado':emo?REPLY_NAMES[t]:'Enviar: '+t}">${on?`${ico('tick')}<span>${offline?'Se enviará':'Enviado'}</span>`:t}</button>`}).join('')}</div>`;
 let form=`<form class="tcomp" id="tcomp"><label for="tdraft" class="sr">Escriba un mensaje para Laura</label><textarea id="tdraft" rows="1" maxlength="300" placeholder="Escriba un mensaje" enterkeyhint="send" autocomplete="off">${esc(draft)}</textarea><button type="submit" class="tsend" ${draft.trim()?'':'aria-disabled="true"'}>${ico('send')}<span>Enviar</span></button></form>`;
-let headHtml=`<header class="tconv-head">${tav('md')}<div class="tconv-who"><strong>Laura Rodríguez</strong><span>Su hija</span></div><span class="tconv-when">Viernes, 27 de noviembre · ${tabClock}</span></header>`;
+let headHtml=`<header class="tconv-head"><span class="cv-av" aria-hidden="true">LR</span><div class="tconv-who"><strong>Laura Rodríguez</strong><span><span class="cv-state ${offline?'off':''}" aria-hidden="true"></span>${offline?'Su hija · sin conexión por ahora':'Su hija'}</span></div><span class="tconv-when">Viernes, 27 de noviembre<br>${tabClock}</span></header>`;
 let scrollHtml=(inner)=>`<div class="tscroll"><div class="tthread" id="thread" tabindex="0" aria-label="Mensajes con Laura"><p class="tday">Hoy</p>${list}${inner||''}</div><button type="button" class="tjump up" id="tprev" data-a="prev" hidden>${ico('next')}Mensajes anteriores</button><button type="button" class="tjump" id="tnext" data-a="tend" hidden>${ico('next')}Ir al último mensaje</button></div>`;
 let h1=`<h1 class="sr" tabindex="-1">Conversación con Laura, su hija</h1>`;
 return `${headHtml}<main class="tconv">${h1}${notice}${scrollHtml()}<div class="tdock">${paused?pausedNote:quick+form}</div></main>`}
