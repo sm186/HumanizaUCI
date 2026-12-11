@@ -982,6 +982,17 @@ body.booking main{padding-bottom:120px}
 .vol-bars i{width:8px;border-radius:3px;background:var(--border)}
 .vol-bars i:nth-child(1){height:10px}.vol-bars i:nth-child(2){height:18px}.vol-bars i:nth-child(3){height:26px}
 .vol-bars i.on{background:var(--primary)}
+
+/* Escala tipográfica corta: 13 (rótulos y contadores) · 15 (datos y fechas) · 17 (texto) · 20 (títulos de sección) · 28 (títulos con alma) · display.
+   La serif queda para los títulos emocionales (familia y tableta); la herramienta de enfermería titula en Instrument Sans. */
+:root{--t-cap:13px;--t-sm:15px;--t-md:17px;--t-lg:20px;--t-xl:28px}
+#app:not(.tablet) main :is(.meta,.st-sub,.tl-by,.tl-time,.tl-end,.dcount,.cv-under,.st-foot,.ap-kind,.ap-sub,.nr-when span,.nr-who span,.nr-facts dt){font-size:var(--t-sm)}
+#app:not(.tablet) main :is(.bodycopy,.excerpt,.rowtitle,.st-title,.guide-intro,.cv-b){font-size:var(--t-md)}
+#app:not(.tablet) main :is(.card h2,.sec-h,.ap h2,.vtitle){font-size:var(--t-lg)}
+:where(#app:not(.tablet)) :is(.home-sec h2,.chip,.new){font-size:var(--t-cap)}
+.nurse h1{font:600 32px/1.15 'Instrument Sans','Segoe UI',sans-serif;letter-spacing:-.025em}
+.nurse .dform h2{font:600 var(--t-lg)/1.3 'Instrument Sans','Segoe UI',sans-serif;letter-spacing:-.01em}
+.nurse .nsec h2{font-size:var(--t-lg)}
 </style></head><body><div id="app"></div><div id="live" class="sr" role="status"></div><div id="toast" aria-hidden="true"></div><dialog id="modal" aria-labelledby="dlgtitle"></dialog><script>'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
